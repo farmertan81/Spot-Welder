@@ -480,17 +480,17 @@ static void parse_weld_done(const char *line)
     if (extract_float(line, "avg_a=", &fv))
         g_state.last_weld_avg_a = fv;
 
-    // Prefer joule-mode workpiece energy; fall back to time-mode weld energy.
+    // Joule mode uses workpiece energy; time mode sends that as 0, so use weld energy.
     float jw = NAN, ew = NAN;
     extract_float(line, "joule_workpiece_j=", &jw);
     extract_float(line, "energy_weld_j=", &ew);
-    g_state.last_weld_energy_j = !isnan(jw) ? jw : ew;
+    g_state.last_weld_energy_j = (g_state.control_mode == 1 && !isnan(jw)) ? jw : ew;
 
-    // Prefer joule-mode lead loss; fall back to time-mode lead loss.
+    // Same for lead loss.
     float jl = NAN, el = NAN;
     extract_float(line, "joule_loss_j=", &jl);
     extract_float(line, "energy_lead_j=", &el);
-    g_state.last_weld_lead_loss_j = !isnan(jl) ? jl : el;
+    g_state.last_weld_lead_loss_j = (g_state.control_mode == 1 && !isnan(jl)) ? jl : el;
 
     // Snapshot the control mode and target at the time of the weld.
     g_state.last_weld_was_joule = (g_state.control_mode == 1);
