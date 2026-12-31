@@ -41,12 +41,12 @@ CONFIG_LV_USE_CLIB_MALLOC=y
 # The CrowPanel P4 has 32 MB of external PSRAM (Octal-SPI mode). This is
 # ESSENTIAL for the 800x480 RGB LCD framebuffers + LVGL UI memory.
 CONFIG_SPIRAM=y
-# Octal-SPI PSRAM mode (8-bit data bus for higher bandwidth)
-CONFIG_SPIRAM_MODE_OCT=y
+# ESP32-P4 represents the octal PSRAM interface as HEX mode with 8-line mode.
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_USE_8LINE_MODE=y
 # PSRAM clock speed: 200 MHz is the default for P4 (conservative, stable)
 CONFIG_SPIRAM_SPEED_200M=y
-# PSRAM size (CrowPanel has 32 MB)
-CONFIG_SPIRAM_SIZE=33554432
+# P4 detects PSRAM size at runtime; it has no SPIRAM_SIZE Kconfig option.
 #
 # --- PSRAM allocation strategy (fixes WiFi-induced glitching) ---
 # LVGL's draw buffers (moved to PSRAM in welder_main.cpp) free ~150 KB of
@@ -70,6 +70,11 @@ CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 # smoother rendering. (The code in welder_main.cpp also clamps the delay to a
 # minimum of 1 tick as a belt-and-suspenders guard regardless of this setting.)
 CONFIG_FREERTOS_HZ=1000
+
+# ESP-IDF 6.1's P4 sleep-clock ICG retention setup aborts boot with
+# ESP_ERR_NO_MEM on this configuration. This firmware does not enter light
+# sleep, so disable the optional clock-gating setup.
+# CONFIG_PM_SLEEP_CLK_ICG_ENABLE is not set
 
 # ===== Runtime: task watchdog =====
 # Generous timeout to survive the first full-screen software paint of the

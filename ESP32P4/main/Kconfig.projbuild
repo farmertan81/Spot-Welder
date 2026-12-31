@@ -1,0 +1,15 @@
+# ESP-Hosted 3.1.0 adds conditional USB dependencies. Component Manager may
+# evaluate those conditions while resolving esp_wifi_remote even when the
+# locked ESP-Hosted version does not define these selectors. Zero keeps the
+# unused USB dependencies disabled and prevents undefined Kconfig conditions.
+config ESP_HOSTED_HOST_USB_CDC_ACM_MANIFEST
+    int
+    default 0
+
+config ESP_HOSTED_HOST_USB_RNDIS_MANIFEST
+    int
+    default 0
+
+config ESP_HOSTED_HOST_USB_CHERRYUSB_MANIFEST
+    int
+    default 0
