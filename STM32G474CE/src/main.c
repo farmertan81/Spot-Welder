@@ -133,7 +133,7 @@ static bool resolve_phase_end_from_waveform(uint16_t start_index,
  *   Reported I = 2,339A => error = 1.76x too low
  * Applied as multiplier on computed amps. Adjust if shunt/chain changes.
  */
-#define CURRENT_CAL_FACTOR 1.76f
+#define CURRENT_CAL_FACTOR 1.00f
 
 /* ============ Capacitor Bank ============ */
 /* Measured via resistive drawdown: 8.98V → 4.49V, R=6Ω, t=172.08s
