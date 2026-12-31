@@ -1323,22 +1323,15 @@ static void capturePulseAmpsForDurationUs(uint32_t pulse_duration_us,
             joule_lead_loss_accumulated += lead_loss_power_w * joule_dt_sec;
             joule_accumulated += workpiece_power_w * joule_dt_sec;
 
+            /* Do not uartSend() from these stop paths: a blocking send here is
+             * counted as pulse time and inflates pulse_ms and energy_lead_j. */
+
             /* 1) Highest priority: stop immediately when workpiece target is
              * met. */
             if (joule_accumulated >= (joule_target_j - JOULE_OVERSHOOT_COMP)) {
                 joule_target_reached = true;
                 pwmOff();
                 tim2_fet_killed = true;
-                char jdbg[196];
-                snprintf(jdbg, sizeof(jdbg),
-                         "DBG,JOULE_TARGET_REACHED,target_j=%.2f,cutoff_j=%.2f,"
-                         "actual_j=%.2f,total_j=%.2f,loss_j=%.2f,elapsed_us=%"
-                         "lu,dt_us=%lu",
-                         joule_target_j, joule_target_j - JOULE_OVERSHOOT_COMP,
-                         joule_accumulated, joule_total_accumulated,
-                         joule_lead_loss_accumulated, (unsigned long)elapsed_us,
-                         (unsigned long)dt_us);
-                uartSend(jdbg);
                 break;
             }
 
@@ -1347,14 +1340,6 @@ static void capturePulseAmpsForDurationUs(uint32_t pulse_duration_us,
                 joule_timeout_abort = true;
                 pwmOff();
                 tim2_fet_killed = true;
-                char jdbg[176];
-                snprintf(jdbg, sizeof(jdbg),
-                         "DBG,JOULE_TIMEOUT,target_j=%.2f,actual_j=%.2f,max_ms="
-                         "%lu,elapsed_us=%lu",
-                         joule_target_j, joule_accumulated,
-                         (unsigned long)joule_max_ms,
-                         (unsigned long)elapsed_us);
-                uartSend(jdbg);
                 break;
             }
 
@@ -1369,13 +1354,6 @@ static void capturePulseAmpsForDurationUs(uint32_t pulse_duration_us,
                 joule_bad_contact_abort = true;
                 pwmOff();
                 tim2_fet_killed = true;
-                char jdbg[176];
-                snprintf(jdbg, sizeof(jdbg),
-                         "DBG,JOULE_BAD_CONTACT,target_j=%.2f,actual_j=%.2f,"
-                         "low_current_us=%lu",
-                         joule_target_j, joule_accumulated,
-                         (unsigned long)joule_low_current_streak_us);
-                uartSend(jdbg);
                 break;
             }
         }
